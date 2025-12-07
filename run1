@@ -1,0 +1,51 @@
+# Creating free throw analysis for Kevin Durant's 2025-26 Rockets season
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+
+# Ensure output directory exists
+output_dir = "/mnt/data"
+os.makedirs(output_dir, exist_ok=True)
+
+# Kevin Durant's free throw data for 18 games (from ESPN game logs)
+# Format: (FTM, FTA)
+free_throw_data = [
+    (4, 4), (5, 5), (10, 12), (2, 2), (2, 3), (7, 8), (7, 7), (3, 3), (7, 8),
+    (7, 9), (7, 7), (0, 0), (7, 7), (8, 9), (5, 8), (7, 7), (16, 18), (5, 6)
+]
+
+# Create DataFrame
+df = pd.DataFrame(free_throw_data, columns=["FTM", "FTA"])
+df["Game"] = range(1, len(df) + 1)
+df["FT%"] = df["FTM"] / df["FTA"] * 100
+
+# Calculate overall free throw percentage
+total_made = df["FTM"].sum()
+total_attempts = df["FTA"].sum()
+overall_percentage = total_made / total_attempts * 100
+
+# Plotting
+plt.style.use("seaborn-v0_8")
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.plot(df["Game"], df["FT%"], marker="o", label="Game FT%")
+ax.axhline(88.6, color="red", linestyle="--", label="Season Avg (88.6%)")
+
+# Highlight 100% games
+perfect_games = df[df["FT%"] == 100]
+ax.scatter(perfect_games["Game"], perfect_games["FT%"], color="green", s=100, label="100% FT Games", zorder=5)
+
+# Labels and title
+ax.set_title("Kevin Durant Free Throw % - 2025-26 Rockets Season (First 18 Games)", fontsize=14)
+ax.set_xlabel("Game Number")
+ax.set_ylabel("Free Throw Percentage")
+ax.set_ylim(0, 110)
+ax.legend()
+ax.grid(True)
+
+# Save plot
+plot_path = os.path.join(output_dir, "durant_free_throw_analysis.png")
+plt.savefig(plot_path)
+
+print(f"Processed 18 games of Kevin Durant's free throw data. Overall FT%: {overall_percentage:.2f}%. Plot saved as 'durant_free_throw_analysis.png'.")
